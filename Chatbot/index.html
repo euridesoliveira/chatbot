@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Seu CSS personalizado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light d-flex justify-content-center align-items-center" style="min-height:100vh;">
+
+    <div class="chat-container d-flex flex-column shadow">
+        <!-- Header -->
+        <div class="chat-header">
+            Chatbot 🤖
+        </div>
+
+        <!-- Log de mensagens -->
+        <div id="chat-log" class="flex-grow-1 overflow-auto p-3"></div>
+
+        <!-- Formulário de envio -->
+        <form id="chat-form" class="d-flex p-3 border-top bg-white">
+            <input type="text" id="mensagem" name="mensagem" class="form-control me-2 rounded-pill" placeholder="Digite sua mensagem..." required>
+            <button type="submit" class="btn btn-primary rounded-pill">Enviar</button>
+        </form>
+    </div>
+
+    <!-- Bootstrap 5 JS (opcional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const chatLog = document.getElementById("chat-log");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const mensagemInput = document.getElementById("mensagem");
+            const mensagem = mensagemInput.value.trim();
+            if (!mensagem) return;
+
+            // Adiciona a mensagem do usuário no chat
+            chatLog.innerHTML += `<div class="chat-message user">${mensagem}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            // Limpa o input
+            mensagemInput.value = "";
+
+            // Chama o backend Flask
+            const resposta = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `mensagem=${encodeURIComponent(mensagem)}`
+            });
+
+            const textoResposta = await resposta.text();
+
+            // Adiciona a resposta do bot
+            chatLog.innerHTML += `<div class="chat-message bot">${textoResposta}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+        });
+    </script>
+</body>
+</html>
